@@ -1,4 +1,5 @@
 = reqstool Python Decorators
+:page-aliases: 0.0.8@ROOT:index.adoc
 
 This provides decorators and collecting of decorated code, formatting it and writing to yaml file.
 
