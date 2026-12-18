@@ -2,6 +2,6 @@
 
 name: reqstool-python-decorators
 title: Reqstool Python Decorators
-version: 0.0.8
+version: ~
 nav:
   - modules/ROOT/nav.adoc

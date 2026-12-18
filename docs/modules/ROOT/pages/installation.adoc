@@ -1,3 +1,4 @@
+:page-aliases: 0.0.8@ROOT:installation.adoc
 == Installation
 
 The package name is `reqstool-python-decorators`.
