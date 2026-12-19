@@ -1,64 +1,227 @@
-:page-aliases: 0.0.8@ROOT:usage.adoc
-== Usage
+= Usage
+:description: Decorate Python code and tests with @Requirements and @SVCs, run the processor to write annotations.yml, and check the status with the reqstool client.
 
-=== pyproject.toml
+This page takes a project from decorated code to a passing `reqstool status`.
+The project layout is:
 
-* Hatch
-
-[source,toml]
+[source,text]
 ----
-dependencies = [
-    "reqstool-python-decorators == <version>"
-]
+mypackage/
+├── pyproject.toml
+├── docs/
+│   └── reqstool/
+│       ├── requirements.yml
+│       ├── software_verification_cases.yml
+│       └── reqstool_config.yml
+├── src/
+│   └── mypackage/
+│       ├── __init__.py
+│       └── greeting.py
+└── tests/
+    └── test_greeting.py
 ----
 
-* Poetry
+== Write the dataset
 
-[source,toml]
+`docs/reqstool/requirements.yml` and `docs/reqstool/software_verification_cases.yml` describe what the code must do and how you verify it.
+They are plain YAML files that you write yourself.
+See xref:reqstool::files-and-directories.adoc[Files and directories] for the format.
+
+[source,yaml]
 ----
-[tool.poetry.dependencies]
-reqstool-python-decorators = "<version>"
+metadata:
+  urn: mypackage
+  variant: microservice
+  title: mypackage
+
+requirements:
+  - id: REQ_001
+    title: Greeting
+    significance: shall
+    description: The package shall greet a user by name.
+    categories: ["functional-suitability"]
+    revision: 0.0.1
+  - id: REQ_002
+    title: Greeting many users
+    significance: shall
+    description: The package shall greet a list of users.
+    categories: ["functional-suitability"]
+    revision: 0.0.1
 ----
 
-=== Decorators
+[source,yaml]
+----
+cases:
+  - id: SVC_001
+    requirement_ids: ["REQ_001"]
+    title: greet returns a greeting
+    verification: automated-test
+    revision: 0.0.1
+  - id: SVC_002
+    requirement_ids: ["REQ_002"]
+    title: Greeter greets all names
+    verification: automated-test
+    revision: 0.0.1
+----
 
-Import decorators:
+== Decorate code and tests
+
+Put `@Requirements` on the code that implements a requirement.
+Put `@SVCs` on the test that verifies it.
+Pass one or more IDs as string literals.
+
+You can decorate functions, async functions, classes and methods.
 
 [source,python]
 ----
-from reqstool_python_decorators.decorators.decorators import Requirements, SVCs
-----
+from reqstool_python_decorators.decorators.decorators import Requirements
 
-Example usage of the decorators:
+
+@Requirements("REQ_001")
+def greet(name: str) -> str:
+    return f"Hello, {name}"
+
+
+@Requirements("REQ_002")
+class Greeter:
+    @Requirements("REQ_002")
+    def greet_all(self, names: list[str]) -> list[str]:
+        return [greet(name) for name in names]
+----
 
 [source,python]
 ----
-@Requirements("REQ_111", "REQ_222")
-def somefunction():
+from reqstool_python_decorators.decorators.decorators import SVCs
+
+from mypackage.greeting import Greeter, greet
+
+
+@SVCs("SVC_001")
+def test_greet():
+    assert greet("World") == "Hello, World"
+
+
+@SVCs("SVC_002")
+def test_greeter():
+    assert Greeter().greet_all(["a"]) == ["Hello, a"]
 ----
 
-[source,python]
-----
-@SVCs("SVC_111", "SVC_222")
-def test_somefunction():
-----
+The decorators only record the IDs on the object, in `requirements` and `svc_ids`.
+They do not change how the code runs.
 
-=== Processor
+The processor finds a decorator when it is a call to a plain name, such as `@Requirements("REQ_001")`.
+It ignores other forms:
 
-Import processor:
+* A qualified name, such as `@decorators.Requirements("REQ_001")`
+* An argument that is not a string literal, such as `@SVCs(SOME_ID)`
+
+== Generate annotations.yml
+
+Run the processor from the project root:
 
 [source,python]
 ----
 from reqstool_python_decorators.processors.decorator_processor import DecoratorProcessor
+
+DecoratorProcessor().process_decorated_data(
+    path_to_python_files=["src", "tests"],
+    output_file="build/reqstool/annotations.yml",
+)
 ----
 
-Main function to collect decorators data and generate yaml file:
+The processor prints nothing.
+It writes `build/reqstool/annotations.yml`:
 
-[source,python]
+[source,yaml]
 ----
-process_decorated_data(path_to_python_files, output_file)
+requirement_annotations:
+  implementations:
+    REQ_001:
+    - elementKind: METHOD
+      fullyQualifiedName: src.mypackage.greeting.greet
+    REQ_002:
+    - elementKind: CLASS
+      fullyQualifiedName: src.mypackage.greeting.Greeter
+    - elementKind: METHOD
+      fullyQualifiedName: src.mypackage.greeting.greet_all
+  tests:
+    SVC_001:
+    - elementKind: METHOD
+      fullyQualifiedName: tests.test_greeting.test_greet
+    SVC_002:
+    - elementKind: METHOD
+      fullyQualifiedName: tests.test_greeting.test_greeter
 ----
 
-`path_to_python_files` is the directories to search through to find decorated code.
+The file starts with a `# yaml-language-server` line that points at the JSON Schema.
+See xref:configuration.adoc[Configuration] for the processor options.
 
-(Optional) `output_file` is output file(path) the yaml file is stored to. Default is `/build/reqstool/annotations.yml`.
+The fully qualified name is the path of the file as you pass it, without `.py` and with `/` replaced by `.`, followed by the name of the function or class.
+A method name does not include its class.
+Pass paths relative to the project root.
+An absolute path gives a name that starts with a dot.
+
+== Match test results to decorators
+
+reqstool matches a JUnit test case to a decorated test when the `classname` and the `name` equal the fully qualified name.
+pytest writes `tests.test_greeting` and `test_greet` for `tests/test_greeting.py`, so a plain pytest run matches.
+Add this to `pyproject.toml` so that the tests can import `mypackage`:
+
+[source,toml]
+----
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+----
+
+Run the tests with JUnit XML output:
+
+[source,bash]
+----
+pytest --junitxml=build/test-results/junit.xml
+----
+
+A test inside a test class does not match.
+pytest writes the class into the `classname`, for example `tests.test_greeting.TestGreeter`, but the name from the processor has no class.
+reqstool reports such a test as missing.
+Decorate module-level test functions.
+
+== Check the status
+
+Add a `reqstool_config.yml` to the dataset directory so that the client finds the annotations and the test results.
+Paths are relative to the directory that you pass to `reqstool` with `-p`.
+
+[source,yaml]
+----
+language: python
+build: hatch
+resources:
+  requirements: requirements.yml
+  software_verification_cases: software_verification_cases.yml
+  annotations: ../../build/reqstool/annotations.yml
+  test_results:
+    - ../../build/test-results/junit.xml
+----
+
+Set `build` to `poetry` if you use Poetry.
+
+[source,bash]
+----
+reqstool status local -p docs/reqstool
+----
+
+[source,text]
+----
+Requirements status · mypackage
+
+COMPLETE (2)
+  REQ_001             mypackage
+  REQ_002             mypackage
+
+INCOMPLETE (0)
+2/2 complete · 0 incomplete · PASS
+----
+
+== Run the processor in your build
+
+The xref:reqstool-python-hatch-plugin::usage.adoc[Hatch plugin] and the xref:reqstool-python-poetry-plugin::usage.adoc[Poetry plugin] run the processor during `hatch build` and `poetry build`.
+They also add the dataset and a `reqstool_config.yml` to the sdist.

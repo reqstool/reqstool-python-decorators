@@ -1,9 +1,44 @@
-:page-aliases: 0.0.8@ROOT:installation.adoc
-== Installation
+= Installation
+:description: Install reqstool-python-decorators from PyPI and add it as a dependency of your project.
 
-The package name is `reqstool-python-decorators`.
+== Install the package
 
 [source,bash]
 ----
 pip install reqstool-python-decorators
 ----
+
+The package requires Python 3.13 or later.
+On an older Python, the installer picks an outdated release instead of failing.
+
+== Add it to your project
+
+Your code imports the decorators, so list the package as a dependency of your project.
+
+Hatch, or any project that uses the `[project]` table:
+
+[source,toml]
+----
+[project]
+dependencies = ["reqstool-python-decorators"]
+----
+
+Poetry:
+
+[source,toml]
+----
+[tool.poetry.dependencies]
+reqstool-python-decorators = "*"
+----
+
+The xref:reqstool-python-hatch-plugin::index.adoc[Hatch plugin] and the xref:reqstool-python-poetry-plugin::index.adoc[Poetry plugin] bring their own copy into the build environment.
+That copy is not available to your code.
+
+== Check the installation
+
+[source,bash]
+----
+python -c "from reqstool_python_decorators.decorators.decorators import Requirements, SVCs"
+----
+
+The command prints nothing when the import works.
