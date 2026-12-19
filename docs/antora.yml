@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/asciidoctor/asciidoctor-intellij-plugin/main/src/main/resources/jsonSchemas/antoraComponentSchema.json
 
 name: reqstool-python-decorators
-title: Reqstool Python Decorators
+title: reqstool Python decorators
 version: ~
 nav:
   - modules/ROOT/nav.adoc

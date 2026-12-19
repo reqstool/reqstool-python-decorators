@@ -1,56 +1,62 @@
+# reqstool-python-decorators
+
 [![Commit Activity](https://img.shields.io/github/commit-activity/m/reqstool/reqstool-python-decorators?label=commits&style=for-the-badge)](https://github.com/reqstool/reqstool-python-decorators/pulse)
 [![GitHub Issues](https://img.shields.io/github/issues/reqstool/reqstool-python-decorators?style=for-the-badge&logo=github)](https://github.com/reqstool/reqstool-python-decorators/issues)
-[![License](https://img.shields.io/github/license/reqstool/reqstool-python-decorators?style=for-the-badge&logo=opensourceinitiative)](https://opensource.org/license/mit/)
+[![License](https://img.shields.io/github/license/reqstool/reqstool-python-decorators?style=for-the-badge&logo=opensourceinitiative)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/reqstool/reqstool-python-decorators/build.yml?style=for-the-badge&logo=github)](https://github.com/reqstool/reqstool-python-decorators/actions/workflows/build.yml)
-[![Documentation](https://img.shields.io/badge/Documentation-blue?style=for-the-badge&link=docs)](https://reqstool.github.io)
+[![PyPI](https://img.shields.io/pypi/v/reqstool-python-decorators?style=for-the-badge&logo=pypi)](https://pypi.org/project/reqstool-python-decorators/)
 
-# Reqstool Python Decorators
+Requirements traceability for developers and AI agents, from requirement to code to passing test.
 
-Python decorators for [reqstool](https://github.com/reqstool/reqstool-client) requirements traceability. Provides `@Requirements` and `@SVCs` decorators for linking Python code to requirements and software verification cases.
+reqstool-python-decorators provides the `@Requirements` and `@SVCs` decorators and a processor that scans your Python code for them and writes the `annotations.yml` that [reqstool](https://reqstool.github.io/reqstool-client/) reads.
 
-## Prerequisites
+## Install
 
-- Python >= 3.13
-
-## Installation
+Requires Python 3.13 or later.
 
 ```bash
 pip install reqstool-python-decorators
 ```
 
-## Usage
+## Example
+
+Mark the code that implements a requirement and the test that verifies it:
 
 ```python
 from reqstool_python_decorators.decorators.decorators import Requirements, SVCs
 
-@Requirements("REQ_111", "REQ_222")
-def somefunction():
-    pass
 
-@SVCs("SVC_111", "SVC_222")
-def test_somefunction():
-    pass
+@Requirements("REQ_001")
+def greet(name: str) -> str:
+    return f"Hello, {name}"
+
+
+@SVCs("SVC_001")
+def test_greet():
+    assert greet("World") == "Hello, World"
 ```
 
-### Processor
+Generate `annotations.yml`:
 
 ```python
 from reqstool_python_decorators.processors.decorator_processor import DecoratorProcessor
 
-# Collect decorators and generate annotations.yml
-process_decorated_data(path_to_python_files, output_file)
+DecoratorProcessor().process_decorated_data(
+    path_to_python_files=["src", "tests"],
+    output_file="build/reqstool/annotations.yml",
+)
 ```
 
-Used together with the [Hatch Plugin](https://github.com/reqstool/reqstool-python-hatch-plugin) or [Poetry Plugin](https://github.com/reqstool/reqstool-python-poetry-plugin).
+The [Hatch](https://reqstool.github.io/reqstool-python-hatch-plugin/) and [Poetry](https://reqstool.github.io/reqstool-python-poetry-plugin/) plugins run the processor during your build.
 
 ## Documentation
 
-Full documentation can be found [here](https://reqstool.github.io).
+The [reqstool-python-decorators documentation](https://reqstool.github.io/reqstool-python-decorators/) covers all decorator forms, the output, matching JUnit results and the processor options.
 
 ## Contributing
 
-See the organization-wide [CONTRIBUTING.md](https://github.com/reqstool/.github/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT License.
+MIT. See [LICENSE](LICENSE).

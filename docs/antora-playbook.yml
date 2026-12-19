@@ -2,7 +2,7 @@
 # For local development only. Published site: https://reqstool.github.io
 
 site:
-  title: Reqstool Python Decorators Documentation
+  title: reqstool Python decorators
   url: https://github.com/reqstool/reqstool-python-decorators.git
   start_page: reqstool-python-decorators::index.adoc
 

@@ -1,0 +1,60 @@
+= Configuration
+:description: Reference for DecoratorProcessor.process_decorated_data, its parameters and defaults, and for the decorators.
+
+The decorators take no configuration.
+The processor takes two parameters.
+
+== process_decorated_data
+
+[source,python]
+----
+DecoratorProcessor().process_decorated_data(
+    path_to_python_files=["src", "tests"],
+    output_file="build/reqstool/annotations.yml",
+)
+----
+
+[cols="2,2,2,4"]
+|===
+| Parameter | Type | Default | Description
+
+| `path_to_python_files`
+| list of paths
+| none, required
+| Directories to scan. The processor reads every `.py` file below them, recursively. Pass paths relative to the project root, because the fully qualified names in `annotations.yml` are built from the paths as you pass them.
+
+| `output_file`
+| path
+| `build/reqstool/annotations.yml`
+| File to write, relative to the working directory. The processor creates missing parent directories and overwrites an existing file. The path must contain a directory: a bare file name such as `annotations.yml` raises `FileNotFoundError`.
+|===
+
+The processor reads only the decorators `Requirements` and `SVCs`.
+
+== Decorators
+
+[cols="2,2,4"]
+|===
+| Decorator | Parameters | Effect
+
+| `@Requirements`
+| One or more requirement IDs, as string literals
+| Lists the code in `requirement_annotations.implementations` under each ID. Sets `requirements` on the decorated object.
+
+| `@SVCs`
+| One or more SVC IDs, as string literals
+| Lists the test in `requirement_annotations.tests` under each ID. Sets `svc_ids` on the decorated object.
+|===
+
+== Output elements
+
+[cols="2,4"]
+|===
+| `elementKind` | Source
+
+| `METHOD`
+| A function, an async function or a method.
+
+| `CLASS`
+| A class.
+|===

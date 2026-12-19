@@ -1,13 +1,26 @@
-= reqstool Python Decorators
-:page-aliases: 0.0.8@ROOT:index.adoc
+= reqstool Python decorators
+:description: The @Requirements and @SVCs decorators for Python, and the processor that writes them to the annotations.yml that reqstool reads.
 
-This provides decorators and collecting of decorated code, formatting it and writing to yaml file.
+reqstool-python-decorators provides the `@Requirements` and `@SVCs` decorators and a processor that scans your Python code for them and writes `annotations.yml`.
 
-== Related components
+== Where it fits
 
-* xref:reqstool-python-hatch-plugin::index.adoc[Hatch Plugin] -- packages decorators output into a reqstool artifact during Hatch builds
-* xref:reqstool-python-poetry-plugin::index.adoc[Poetry Plugin] -- packages decorators output into a reqstool artifact during Poetry builds
+reqstool links each requirement to the code that implements it and the tests that verify it.
+The decorators are the Python counterpart of the xref:reqstool-java-annotations::index.adoc[Java annotations] and the xref:reqstool-typescript-tags::index.adoc[TypeScript tags].
+The xref:reqstool-client::index.adoc[reqstool client] reads the generated `annotations.yml`, your requirements and your JUnit XML test results, and reports what is done.
 
-== License
+You usually do not run the processor yourself.
+The xref:reqstool-python-hatch-plugin::index.adoc[Hatch plugin] and the xref:reqstool-python-poetry-plugin::index.adoc[Poetry plugin] run it during your build.
 
-MIT License.
+== Prerequisites
+
+* Python 3.13 or later
+* A dataset directory that contains `requirements.yml`
+* The xref:reqstool-client::installation.adoc[reqstool client] to check the result
+
+== Next steps
+
+* xref:installation.adoc[Install the package]
+* xref:usage.adoc[Decorate your code and generate annotations]
+* xref:configuration.adoc[Look up the processor options]
+* xref:reqstool::getting-started.adoc[Getting started]
